@@ -1,0 +1,30 @@
+services:
+
+  api:
+    build: .
+    container_name: plataquotes_api
+    ports:
+      - "8080:8080"
+    depends_on:
+      - db
+    env_file:
+      - .env
+    restart: unless-stopped
+
+  db:
+    image: postgres:18
+    container_name: plataquotes_db
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    ports:
+#      только для dev-окружения
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./migration.sql:/docker-entrypoint-initdb.d/migration.sql
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
